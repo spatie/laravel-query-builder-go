@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Build Laravel Go model queries from API requests"
+githubUrl: https://github.com/spatie/laravel-query-builder-go
 branch: main
 ---
