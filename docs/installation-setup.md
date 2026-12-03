@@ -30,6 +30,8 @@ func Options() laravel.Options {
 
 Installing the Go module alone does not activate the package. No config publishing or Composer discovery is needed. Registration uses Laravel's native registrar. It is safe to reuse one package across isolated applications.
 
+Registration only installs configuration. It adds no migrations, middleware, commands, jobs, listeners or scheduled work. Your application owns the routes, authorization, models and relationships. Includes use native eager loading, not lazy loading.
+
 ## Configuration
 
 Start from `DefaultConfig()` outside an application. In a handler, use the app's settings explicitly:

@@ -60,6 +60,8 @@ return web.JSON(users)
 
 `User` is your application's model type. Import `go.laravel.com/model` and `go.laravel.com/web` in the handler. Unknown names return a `*querybuilder.QueryError` with HTTP status 400, before any filter, sort or include callback runs.
 
+Authorize the request in your handler or policy before executing the query. Filter allowlists do not provide authorization. Keep tenant or visibility constraints on the base builder passed to `For`. Package registration installs configuration only, without routes, middleware or migrations.
+
 Use `Exact`, `Partial`, `BeginsWith`, `EndsWith`, `Operator`, `GroupOr`, `GroupAnd` and `Trashed` for built-in filters. `CallbackFilter`, `CustomSort` and `CustomInclude` expose the native builder for customization. `RelationFilter` uses typed relationship constraints. Includes support nested relationships, count, exists, min, max, sum and avg.
 
 Sparse fields use `AllowedFields(...).Select(r)` and a row DTO. Laravel Go v0.1.0 does not support sparse hydrated models or sparse eager-loaded relationships. These requests return explicit errors instead of silently selecting extra data. See [selecting fields](docs/features/selecting-fields.md) and [port differences](docs/advanced-usage/port-differences.md).
