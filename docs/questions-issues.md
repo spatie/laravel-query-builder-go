@@ -1,8 +1,8 @@
 ---
 title: Questions and issues
-weight: 90
+weight: 5
 ---
 
-For questions about this package, use [GitHub Discussions](https://github.com/spatie/laravel-query-builder-go/discussions). Report bugs on the [issue tracker](https://github.com/spatie/laravel-query-builder-go/issues) with your Go and Laravel Go versions, model declarations, requested URL, allowlists and a minimal reproduction.
+Find yourself stuck using the package? Found a bug? Do you have general questions or suggestions for improving the Laravel query builder? Feel free to [create an issue on GitHub](https://github.com/spatie/laravel-query-builder-go/issues), we'll try to address it as soon as possible.
 
-Read [differences from PHP](advanced-usage/port-differences.md) before reporting a framework limitation as a missing feature. Never include database credentials or sensitive request data in a report.
+If you've found a bug regarding security, please follow [our security policy](https://github.com/spatie/laravel-query-builder-go/blob/main/SECURITY.md) instead of using the issue tracker.

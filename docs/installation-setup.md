@@ -1,6 +1,6 @@
 ---
 title: Installation and setup
-weight: 2
+weight: 4
 ---
 
 You can install the package with Go:
@@ -13,34 +13,35 @@ Add the package to your application's `bootstrap/app.go`:
 
 ```go
 import (
-    "github.com/spatie/laravel-query-builder-go"
-    laravel "go.laravel.com"
+	"github.com/spatie/laravel-query-builder-go"
+	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
-    return laravel.Options{
-        Packages: []laravel.Package{
-            querybuilder.New(func(c *querybuilder.Config) {
-                c.Delimiter = "|"
-            }),
-        },
-    }
+	return laravel.Options{
+		Packages: []laravel.Package{
+			querybuilder.New(func(c *querybuilder.Config) {
+				c.Delimiter = "|"
+			}),
+		},
+	}
 }
 ```
 
-Installing the Go module alone does not activate the package. No config publishing or Composer discovery is needed. Registration uses Laravel's native registrar. It is safe to reuse one package across isolated applications.
-
-Registration only installs configuration. It adds no migrations, middleware, commands, jobs, listeners or scheduled work. Your application owns the routes, authorization, models and relationships. Includes use native eager loading, not lazy loading.
+Registering the package makes its configuration available to your application. There are no migrations to run.
 
 ## Configuration
 
 Start from `DefaultConfig()` outside an application. In a handler, use the app's settings explicitly:
 
 ```go
-query := querybuilder.For(model.Query[User](), input).Config(querybuilder.From(r))
+func users(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	return querybuilder.For(model.Query[User](), input).
+		Config(querybuilder.From(ctx)).Get(ctx)
+}
 ```
 
-Callbacks passed to `New` run after environment values. Invalid boolean environment values stop application startup. Settings belong to the application, not process-global variables.
+You can change the settings in the callback passed to `New` or use the following environment variables:
 
 | Setting | Environment variable | Default |
 | --- | --- | --- |
@@ -60,4 +61,4 @@ Callbacks passed to `New` run after environment values. Invalid boolean environm
 
 Set `Parameters.Filter` to an empty string for top-level filters. Every top-level parameter then participates in the filter allowlist. Set a suffix to empty to disable its generated convenience includes. Explicit include names and callbacks remain available.
 
-`FromRequest` reads only query input. For a decoded JSON body, use `RequestData(map[string]any{...})` explicitly. Query parameters are not implicitly merged with body input. Duplicate scalar keys keep the last value. When conflicting bracket shapes are supplied, keys are applied in sorted order. Nesting is limited to 32 components and indexes to 10,000.
+`FromRequest` reads query input. To use a decoded JSON body instead, pass it to `RequestData`.

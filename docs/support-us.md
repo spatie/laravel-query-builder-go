@@ -1,6 +1,6 @@
 ---
 title: Support us
-weight: 100
+weight: 4
 ---
 
 [<img src="https://spatie.be/github-ad-image/laravel-query-builder-go.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/laravel-query-builder-go)

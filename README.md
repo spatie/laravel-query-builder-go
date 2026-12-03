@@ -4,7 +4,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-query-builder-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-query-builder-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-query-builder-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-query-builder-go)
 
-Filter, sort and include relationships based on an API request. Start from a native Laravel Go model query to keep your application constraints, custom model types and relationship loading.
+This package allows you to filter, sort and include model relationships based on a request. Query parameter names follow the [JSON API specification](https://jsonapi.org/) as closely as possible.
 
 ## Support us
 
@@ -26,14 +26,14 @@ Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    "github.com/spatie/laravel-query-builder-go"
-    laravel "go.laravel.com"
+	"github.com/spatie/laravel-query-builder-go"
+	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
-    return laravel.Options{
-        Packages: []laravel.Package{ querybuilder.New() },
-    }
+	return laravel.Options{
+		Packages: []laravel.Package{querybuilder.New()},
+	}
 }
 ```
 
@@ -41,30 +41,25 @@ func Options() laravel.Options {
 
 ```go
 // GET /users?filter[name]=John&sort=-score&include=posts
-input, err := querybuilder.FromRequest(r.Request)
-if err != nil {
-    return web.Abort(400)
+func users(ctx context.Context, request *http.Request) ([]User, error) {
+	input, err := querybuilder.FromRequest(request)
+	if err != nil {
+		return nil, err
+	}
+	return querybuilder.For(model.Query[User](), input).
+		Config(querybuilder.From(ctx)).
+		AllowedFilters(querybuilder.Partial[User]("name")).
+		AllowedSorts(querybuilder.FieldSort[User]("score")).
+		IncludeRelations("posts").
+		Get(ctx)
 }
-
-users, err := querybuilder.For(model.Query[User]().Where("active", "=", true), input).
-    Config(querybuilder.From(r)).
-    AllowedFilters(querybuilder.Partial[User]("name")).
-    AllowedSorts(querybuilder.FieldSort[User]("score")).
-    IncludeRelations("posts").
-    Get(r)
-if err != nil {
-    return web.Fail(err)
-}
-return web.JSON(users)
 ```
 
-`User` is your application's model type. Import `go.laravel.com/model` and `go.laravel.com/web` in the handler. Unknown names return a `*querybuilder.QueryError` with HTTP status 400, before any filter, sort or include callback runs.
+`User` is your application's model type. Import `context`, `net/http`, `go.laravel.com/model` and this package.
 
-Authorize the request in your handler or policy before executing the query. Filter allowlists do not provide authorization. Keep tenant or visibility constraints on the base builder passed to `For`. Package registration installs configuration only, without routes, middleware or migrations.
+You can start from an existing model query, use [custom filters](docs/features/filtering.md), [include relationships](docs/features/including-relationships.md) and [sort the results](docs/features/sorting.md).
 
-Use `Exact`, `Partial`, `BeginsWith`, `EndsWith`, `Operator`, `GroupOr`, `GroupAnd` and `Trashed` for built-in filters. `CallbackFilter`, `CustomSort` and `CustomInclude` expose the native builder for customization. `RelationFilter` uses typed relationship constraints. Includes support nested relationships, count, exists, min, max, sum and avg.
-
-Sparse fields use `AllowedFields(...).Select(r)` and a row DTO. Laravel Go v0.1.0 does not support sparse hydrated models or sparse eager-loaded relationships. These requests return explicit errors instead of silently selecting extra data. See [selecting fields](docs/features/selecting-fields.md) and [port differences](docs/advanced-usage/port-differences.md).
+To fetch only selected columns, use `AllowedFields` and `Select`. Go returns row structs rather than partially populated models. See [selecting fields](docs/features/selecting-fields.md).
 
 See the [documentation](https://spatie.be/docs/laravel-query-builder-go/v1/introduction).
 

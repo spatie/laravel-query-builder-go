@@ -3,98 +3,79 @@ title: Introduction
 weight: 1
 ---
 
-This package allows you to filter, sort and include model relationships based on a request. It wraps Laravel Go's native model builder. Your existing query methods remain available before wrapping the subject or after calling `Build`. Query parameter names follow the [JSON API specification](https://jsonapi.org/) as closely as possible.
+This package allows you to filter, sort and include model relationships based on a request. It uses Laravel Go's native model builder, so you can start from an existing query and continue using native methods after calling `Build`. Query parameter names follow the [JSON API specification](https://jsonapi.org/) as closely as possible.
 
 ## Basic usage
 
-The examples use `querybuilder` for `github.com/spatie/laravel-query-builder-go` and `model` for `go.laravel.com/model`. `User` is your own Laravel Go model. In a handler, parse its input once:
+The examples import `context`, `go.laravel.com/model` and `github.com/spatie/laravel-query-builder-go`. `User` is your application's model. Parse the HTTP request with `querybuilder.FromRequest(request)` and pass the result as `input`.
+
+### Filter a query based on a request: `/users?filter[name]=John`:
 
 ```go
-input, err := querybuilder.FromRequest(r.Request)
-if err != nil {
-    return web.Abort(400)
+func filteredUsers(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	return querybuilder.For(model.Query[User](), input).
+		AllowedFilters(querybuilder.Partial[User]("name")).
+		Get(ctx)
 }
-```
-
-### Filter a query based on a request
-
-For `/users?filter[name]=John`:
-
-```go
-users, err := querybuilder.For(model.Query[User](), input).
-    AllowedFilters(querybuilder.Partial[User]("name")).
-    Get(r)
-if err != nil {
-    return web.Fail(err)
-}
-return web.JSON(users)
 ```
 
 This fetches all users that contain the string "John" in their name. [Read more about filtering](features/filtering.md).
 
-### Including relationships based on a request
-
-For `/users?include=posts`:
+### Including relations based on a request: `/users?include=posts`:
 
 ```go
-users, err := querybuilder.For(model.Query[User](), input).
-    IncludeRelations("posts").
-    Get(r)
-if err != nil {
-    return web.Fail(err)
+func usersWithPosts(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	return querybuilder.For(model.Query[User](), input).
+		IncludeRelations("posts").
+		Get(ctx)
 }
-return web.JSON(users)
 ```
 
 This fetches users with their posts loaded. [Read more about including relationships](features/including-relationships.md).
 
-### Sorting a query based on a request
-
-For `/users?sort=id`:
+### Sorting a query based on a request: `/users?sort=id`:
 
 ```go
-users, err := querybuilder.For(model.Query[User](), input).
-    AllowedSorts(querybuilder.FieldSort[User]("id")).
-    Get(r)
-if err != nil {
-    return web.Fail(err)
+func sortedUsers(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	return querybuilder.For(model.Query[User](), input).
+		AllowedSorts(querybuilder.FieldSort[User]("id")).
+		Get(ctx)
 }
-return web.JSON(users)
 ```
 
 This sorts users by ascending ID. [Read more about sorting](features/sorting.md).
 
-### Works together with existing queries
+### Works together nicely with existing queries:
 
 ```go
-subject := model.Query[User]().Where("active", "=", true).Where("score", ">", 42)
-query := querybuilder.For(subject, input).
-    Config(querybuilder.From(r)).
-    IncludeRelations("posts", "permissions")
+func activeUsers(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	subject := model.Query[User]().Where("active", "=", true).Where("score", ">", 42)
+	return querybuilder.For(subject, input).
+		Config(querybuilder.From(ctx)).
+		IncludeRelations("posts", "permissions").
+		Get(ctx)
+}
 ```
 
-`Config(querybuilder.From(r))` opts into the settings registered with `querybuilder.New()`. Outside a Laravel application, the default settings work with a database-bearing context.
+`Config(querybuilder.From(ctx))` applies the settings registered with `querybuilder.New()`.
 
-### Selecting fields for a query
-
-For `/users?fields=id,email`:
+### Selecting fields for a query: `/users?fields=id,email`
 
 ```go
-rows, err := querybuilder.For(model.Query[User](), input).
-    AllowedFields("users", "id", "email").
-    Select(r)
-if err != nil {
-    return web.Fail(err)
-}
 type UserRow struct {
-    ID int64 `json:"id"`
-    Email string `json:"email"`
+	ID    int64  `json:"id"`
+	Email string `json:"email"`
 }
-users, err := rows.Get[UserRow](r)
-if err != nil {
-    return web.Fail(err)
+
+func selectedUsers(ctx context.Context, input querybuilder.Request) ([]UserRow, error) {
+	rows, err := querybuilder.For(model.Query[User](), input).
+		AllowedFields("users", "id", "email").
+		Select(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return rows.Get[UserRow](ctx)
 }
-return web.JSON(users)
 ```
 
 Unlike PHP, sparse selection returns row structs, not partially populated models. [Read more about selecting fields](features/selecting-fields.md).

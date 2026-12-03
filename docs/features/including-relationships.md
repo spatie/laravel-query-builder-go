@@ -9,13 +9,11 @@ The `include` query parameter loads relationships with the resulting models. Rel
 
 ```go
 // GET /users?include=posts,permissions
-users, err := querybuilder.For(model.Query[User](), input).
-    IncludeRelations("posts", "permissions").
-    Get(r)
-if err != nil {
-    return web.Fail(err)
+func usersWithRelations(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	return querybuilder.For(model.Query[User](), input).
+		IncludeRelations("posts", "permissions").
+		Get(ctx)
 }
-return web.JSON(users)
 ```
 
 Define relationships using Laravel Go's model struct tags. `IncludeRelations` allows each given relationship, its parent paths, and the top-level `Count` and `Exists` convenience names. To expose only one exact name, use `AllowedIncludes(Relationship[User]("posts"))` instead.
@@ -26,13 +24,15 @@ Use `DefaultIncludes("posts")` after allowing the relationship, or start from a 
 
 ## Disallowed includes
 
-Unknown names return a `*QueryError` with `Kind == "includes"`. Setting `Config.IgnoreUnknownIncludes` ignores unknown names without invoking any callback for them. Application-owned defaults must also be allowlisted.
+Requesting relationships that have not been allowed returns a `*QueryError`. Set `Config.IgnoreUnknownIncludes` to ignore these names instead.
 
 ## Nested relationships
 
 ```go
-query := querybuilder.For(model.Query[User](), input).
-    IncludeRelations("posts.comments")
+func usersWithComments(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	return querybuilder.For(model.Query[User](), input).
+		IncludeRelations("posts.comments").Get(ctx)
+}
 ```
 
 This permits both `include=posts.comments` and `include=posts`. For polymorphic `morph_to` parents, register a `CustomInclude` using typed native `WithQuery` calls instead of a dotted path beyond the polymorphic segment.
@@ -43,13 +43,13 @@ This permits both `include=posts.comments` and `include=posts`. For polymorphic 
 
 ```go
 type User struct {
-    ID int64 `json:"id"`
-    Posts []Post `json:"posts,omitzero" model:"has_many"`
-    PostsCount *int `json:"posts_count,omitzero" model:"count"`
+	ID         int64  `json:"id"`
+	Posts      []Post `json:"posts,omitzero" model:"has_many"`
+	PostsCount *int   `json:"posts_count,omitzero" model:"count"`
 }
 ```
 
-Use `Count[User]("numberOfPosts", "posts")` for an explicit alias. Aggregate fields must exist on the model. Bad application declarations panic according to the native builder's contract, rather than waiting for a client to supply an arbitrary column name.
+Use `Count[User]("numberOfPosts", "posts")` for an explicit alias. Declare the aggregate field on your model before loading it.
 
 ## Including related model exists
 
@@ -58,29 +58,34 @@ Use `Count[User]("numberOfPosts", "posts")` for an explicit alias. Aggregate fie
 ## Including aggregate values (min, max, sum, avg)
 
 ```go
-query := querybuilder.For(model.Query[User](), input).
-    AllowedIncludes(querybuilder.Aggregate[User]("postsVotesSum", "sum", "posts", "votes"))
+func usersWithVotes(ctx context.Context, input querybuilder.Request) ([]User, error) {
+	return querybuilder.For(model.Query[User](), input).
+		AllowedIncludes(querybuilder.Aggregate[User]("postsVotesSum", "sum", "posts", "votes")).
+		Get(ctx)
+}
 ```
 
 Use `"min"`, `"max"`, `"sum"` or `"avg"` as the function. Declare the matching model field, for example `PostsVotes *int` tagged `model:"sum=posts.votes"`. The JSON name belongs to your model's `json` tag. Request aliases do not dynamically add fields to Go structs.
 
-Unlike count and exists convenience includes, aggregate column names are always explicit. Clients cannot choose the relationship, function or column. Pointer fields distinguish unloaded or absent values from loaded zero values.
+Pointer fields distinguish unloaded or absent values from loaded zero values.
 
 ## Constraining aggregate includes
 
 Use `CustomInclude` and native `WithCountQuery` for constrained counts:
 
 ```go
-approved := querybuilder.CustomInclude("approvedPostsCount",
-    func(q *model.Builder[User]) (*model.Builder[User], error) {
-        return q.WithCountQuery("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
-            return posts.Where("approved", "=", true)
-        }), nil
-    },
-)
+func approvedCount() querybuilder.Include[User] {
+	return querybuilder.CustomInclude("approvedPostsCount",
+		func(q *model.Builder[User]) (*model.Builder[User], error) {
+			return q.WithCountQuery("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
+				return posts.Where("approved", "=", true)
+			}), nil
+		},
+	)
+}
 ```
 
-Laravel Go v0.1.0 does not expose constrained min, max, sum, avg or exists loaders. For these, use a custom query or response calculation in application code. Do not assume `WithCountQuery` changes the other aggregates.
+Laravel Go v0.1.0 does not expose constrained min, max, sum, avg or exists loaders. For these, use a custom query in your application.
 
 ## Include aliases
 
@@ -88,18 +93,20 @@ Laravel Go v0.1.0 does not expose constrained min, max, sum, avg or exists loade
 
 ## Custom includes
 
-Use a function or method value with `CustomInclude`. It can capture an application-owned profile and return a replacement native query. This is the extension point for custom eager-load behavior, not a second service registration.
+Use a function or method value with `CustomInclude` to load additional relationships or change the query.
 
 ## Callback includes
 
 ```go
-recent := querybuilder.CustomInclude("recentPosts",
-    func(q *model.Builder[User]) (*model.Builder[User], error) {
-        return q.WithQuery("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
-            return posts.Latest("id").Limit(3)
-        }), nil
-    },
-)
+func recentPosts() querybuilder.Include[User] {
+	return querybuilder.CustomInclude("recentPosts",
+		func(q *model.Builder[User]) (*model.Builder[User], error) {
+			return q.WithQuery("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
+				return posts.Latest("id").Limit(3)
+			}), nil
+		},
+	)
+}
 ```
 
 Native limits apply per parent. Callback errors propagate unchanged.
