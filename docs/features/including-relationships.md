@@ -12,6 +12,10 @@ The `include` query parameter loads relationships with the resulting models. Rel
 users, err := querybuilder.For(model.Query[User](), input).
     IncludeRelations("posts", "permissions").
     Get(r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 Define relationships using Laravel Go's model struct tags. `IncludeRelations` allows each given relationship, its parent paths, and the top-level `Count` and `Exists` convenience names. To expose only one exact name, use `AllowedIncludes(Relationship[User]("posts"))` instead.

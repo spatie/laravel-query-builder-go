@@ -14,6 +14,10 @@ users, err := querybuilder.For(model.Query[User](), input).
         querybuilder.Partial[User]("name"),
         querybuilder.Partial[User]("email"),
     ).Get(r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 Pass `r` as the context in handlers. Jobs and commands pass their `ctx`. Model type parameters are your application types, not package-owned models.

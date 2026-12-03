@@ -22,6 +22,10 @@ type UserRow struct {
     Name string `json:"name"`
 }
 users, err := rows.Get[UserRow](r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 The first `AllowedFields` argument identifies the root request table key. Allowed columns can be unqualified or prefixed with that key. Unqualified requests such as `fields=id,name` use the same allowlist. `SnakeCaseFields` converts requested `firstName` to `first_name` before checking it.

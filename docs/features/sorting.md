@@ -12,6 +12,10 @@ The `sort` query parameter determines which property to sort by. Allowed sorts m
 users, err := querybuilder.For(model.Query[User](), input).
     AllowedSorts(querybuilder.FieldSort[User]("name"), querybuilder.FieldSort[User]("score")).
     Get(r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 Sorts are ascending by default. A `-` prefix requests descending order. Multiple sorts apply in request order. Existing ordering on the subject remains before request ordering, matching PHP's append behavior. Start with an unordered subject when clients should choose the primary sort.

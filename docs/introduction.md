@@ -24,6 +24,10 @@ For `/users?filter[name]=John`:
 users, err := querybuilder.For(model.Query[User](), input).
     AllowedFilters(querybuilder.Partial[User]("name")).
     Get(r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 This fetches all users that contain the string "John" in their name. [Read more about filtering](features/filtering.md).
@@ -36,6 +40,10 @@ For `/users?include=posts`:
 users, err := querybuilder.For(model.Query[User](), input).
     IncludeRelations("posts").
     Get(r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 This fetches users with their posts loaded. [Read more about including relationships](features/including-relationships.md).
@@ -48,6 +56,10 @@ For `/users?sort=id`:
 users, err := querybuilder.For(model.Query[User](), input).
     AllowedSorts(querybuilder.FieldSort[User]("id")).
     Get(r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 This sorts users by ascending ID. [Read more about sorting](features/sorting.md).
@@ -79,6 +91,10 @@ type UserRow struct {
     Email string `json:"email"`
 }
 users, err := rows.Get[UserRow](r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(users)
 ```
 
 Unlike PHP, sparse selection returns row structs, not partially populated models. [Read more about selecting fields](features/selecting-fields.md).

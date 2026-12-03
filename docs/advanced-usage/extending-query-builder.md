@@ -13,6 +13,10 @@ if err != nil {
     return web.Fail(err)
 }
 user, err := query.Where("active", "=", true).First(r)
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(user)
 ```
 
 `For` also accepts a typed `model.Related` query. Your model type, table overrides and native connection selection remain on model reads. No package-owned model is required. Replace the generic type to use another model, including its custom `db` tags and relationship definitions.
