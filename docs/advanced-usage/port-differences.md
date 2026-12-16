@@ -15,7 +15,7 @@ Use `Select` and row structs for sparse fields. Laravel Go v0.1.0 cannot hydrate
 
 ## Includes and aggregates
 
-Declare relationship and aggregate fields on your Go models. Count and exists convenience includes are available through `IncludeRelations`. Other aggregate columns must be allowed explicitly. Constrained counts use native `WithCountQuery`. Other constrained aggregates need application queries.
+Declare relationship and aggregate fields on your Go models. Count and exists convenience includes are available through `IncludeRelations`. Other aggregate columns must be allowed explicitly. Constrained counts use native `WithCountWhere`. Other constrained aggregates need application queries.
 
 ## Request input
 

@@ -138,12 +138,12 @@ func Operator[T any](name, operator string, column ...string) Filter[T] {
 	}, column...)
 }
 
-// RelationFilter maps a public name to a native typed WhereHas constraint.
+// RelationFilter maps a public name to a native typed HasWhere constraint.
 // The constraint may run at execution time for polymorphic relationships.
 // Resolve fallible lookups in CallbackFilter instead.
 func RelationFilter[T, R any](name, relation string, constrain func(*model.Builder[R], any) *model.Builder[R]) Filter[T] {
 	return CallbackFilter(name, func(_ context.Context, q *model.Builder[T], value any, _ string) (*model.Builder[T], error) {
-		return q.WhereHas(relation, func(inner *model.Builder[R]) *model.Builder[R] {
+		return q.HasWhere(relation, func(inner *model.Builder[R]) *model.Builder[R] {
 			return constrain(inner, value)
 		}), nil
 	})

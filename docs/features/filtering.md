@@ -73,7 +73,7 @@ func usersByPost(ctx context.Context, input querybuilder.Request) ([]User, error
 }
 ```
 
-This uses the native `WhereHas` relationship constraint. For list input, handle `[]any` in the callback, for example with `WhereIn`.
+This uses the native `HasWhere` relationship constraint. For list input, handle `[]any` in the callback, for example with `WhereIn`.
 
 ## BelongsTo filters
 
