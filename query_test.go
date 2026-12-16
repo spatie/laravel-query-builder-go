@@ -212,9 +212,9 @@ func TestCustomIncludesAndCallbackFailures(t *testing.T) {
 	client := app(t, qb.New())
 	seed(t, client)
 	latest := qb.CustomInclude("latestPost", func(q *model.Builder[User]) (*model.Builder[User], error) {
-		return q.WithQuery("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
+		return q.WithWhere("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
 			return posts.Latest("id").Limit(1)
-		}).WithCountQuery("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
+		}).WithCountWhere("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
 			return posts.Where("votes", ">", 5)
 		}), nil
 	})

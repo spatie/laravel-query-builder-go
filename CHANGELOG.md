@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.1
+
+- Require Laravel Go v0.4.0, which renamed the relationship callbacks `RelationFilter` uses (`WhereHas` is now `HasWhere`). Applications on Laravel Go v0.3.0 or earlier keep using v0.1.0. Custom includes must call `WithWhere` and `WithCountWhere` instead of `WithQuery` and `WithCountQuery`. Thanks to Mohamed Elkmeshi (@MElkmeshi).
+
 ## v0.1.0
 
 - Port request filters, sorts, relationship includes, aggregates and sparse row selection to Laravel Go.

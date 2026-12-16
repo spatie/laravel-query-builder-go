@@ -35,7 +35,7 @@ func usersWithComments(ctx context.Context, input querybuilder.Request) ([]User,
 }
 ```
 
-This permits both `include=posts.comments` and `include=posts`. For polymorphic `morph_to` parents, register a `CustomInclude` using typed native `WithQuery` calls instead of a dotted path beyond the polymorphic segment.
+This permits both `include=posts.comments` and `include=posts`. For polymorphic `morph_to` parents, register a `CustomInclude` using typed native `WithWhere` calls instead of a dotted path beyond the polymorphic segment.
 
 ## Including related model count
 
@@ -101,7 +101,7 @@ Use a function or method value with `CustomInclude` to load additional relations
 func recentPosts() querybuilder.Include[User] {
 	return querybuilder.CustomInclude("recentPosts",
 		func(q *model.Builder[User]) (*model.Builder[User], error) {
-			return q.WithQuery("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
+			return q.WithWhere("posts", func(posts *model.Builder[Post]) *model.Builder[Post] {
 				return posts.Latest("id").Limit(3)
 			}), nil
 		},
