@@ -6,7 +6,7 @@ weight: 4
 You can install the package with Go:
 
 ```sh
-go get github.com/spatie/laravel-query-builder-go@v0.1.1
+go get github.com/spatie/laravel-query-builder-go@v0.1.2
 ```
 
 Add the package to your application's `bootstrap/app.go`:
