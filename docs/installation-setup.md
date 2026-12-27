@@ -3,10 +3,14 @@ title: Installation and setup
 weight: 4
 ---
 
+## Upgrading to v0.1.3
+
+Upgrade Laravel Go to v0.7.0 with this package. Apply the [v0.6 and v0.7 migration steps](https://github.com/laravel/go-framework/blob/v0.7.0/docs/upgrade.md) in order. Check inferred table and resource parameter names, custom commands and jobs, and decimal comparisons before deploying. Relationship filters with limits or offsets now apply those bounds to each parent's related rows.
+
 You can install the package with Go:
 
 ```sh
-go get github.com/spatie/laravel-query-builder-go@v0.1.2
+go get github.com/spatie/laravel-query-builder-go@v0.1.3
 ```
 
 Add the package to your application's `bootstrap/app.go`:
